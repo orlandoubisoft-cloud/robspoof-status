@@ -111,6 +111,7 @@ body.locked #gate{display:flex}
       <p class="bigline">Core spoof + posture are live on Lab + Fresh - <em>Driver Verifier boot/cycles are now clean; remaining gap is the enabled-uninstall fix, soak, signing, and bare-metal proof.</em></p>
       <p>Builds 95-100 fixed the full Driver Verifier path: runtime <strong>g_CiOptions</strong> clear/restore, lookaside size, attach IRQL lock (<strong>ERESOURCE</strong> + critical region), <code>IoAttachDeviceToDeviceStackSafe</code> target race, <code>DO_POWER_PAGABLE</code> inheritance, and the missing <code>MajorFunction[IRP_MJ_MAXIMUM_FUNCTION]</code> entry (<code>c9/0x21F</code>). Fresh now boots clean under full standard Verifier and passes 3x enable/disable + reboot-while-enabled + disabled uninstall.</p>
       <p>Open issue: <strong>uninstall while enabled under Verifier</strong> stalls in <code>PREPARE_UNLOAD</code> (likely self-wait in <code>SpoofDrainDetours</code> because the IOCTL runs inside the <code>NtDeviceIoControlFile</code> detour). Fixing that, then 30-min soak + trace audit, then main-PC Rob Run/EAC attempt.</p>
+      <p><strong>Tester PC collector ready:</strong> <code>tools/Collect-TesterPC.zip</code> collects OS/UEFI/SecureBoot/BCD/VBS-HVCI/BitLocker/TPM/CPU/motherboard/BIOS/RAM/GPU/EDID/disks/MAC/Windows IDs/RobSpoof state into <code>summary.txt</code> + <code>tester-info.json</code> + raw logs, zipped for sending back. Tested on host + Lab (elevated TPM/UEFI).</p>
       <div class="tags">
         <span class="tag ok">Core spoof live</span>
         <span class="tag ok">VM lifecycle clean</span>
@@ -118,6 +119,7 @@ body.locked #gate{display:flex}
         <span class="tag ok">g_CiOptions live</span>
         <span class="tag ok">Verifier boot + cycles pass</span>
         <span class="tag warn">Enabled-uninstall fix open</span>
+        <span class="tag ok">Tester collector ready</span>
         <span class="tag warn">Soak pending</span>
         <span class="tag warn">Signing external</span>
         <span class="tag warn">Bare-metal pending</span>
