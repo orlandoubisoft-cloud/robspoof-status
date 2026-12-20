@@ -89,7 +89,7 @@ body.locked #gate{display:flex}
       <h1>ROBSPOOF <span class="slash">// STATUS</span></h1>
       <p>RAM-only hardware identity substitution · private progress board</p>
     </div>
-    <div class="pill">PRIVATE ACCESS - BUILD109</div>
+    <div class="pill">PRIVATE ACCESS - BUILD114 WIP</div>
   </div>
 
   <div class="hero">
@@ -108,9 +108,9 @@ body.locked #gate{display:flex}
 
     <div class="card summary">
       <h2>Current readout</h2>
-      <p class="bigline">Core spoof + posture + Driver Verifier lifecycle are clean on Lab + Fresh - <em>remaining work is soak/trace cleanup, tester packaging, signing, and bare-metal proof.</em></p>
-      <p><strong>Build109</strong> (commit <code>14689b9</code>) rolled up runtime <strong>g_CiOptions</strong>, all Driver Verifier fixes (attach IRQL lock, target publication, power flags, MajorFunction max slot), pageable-hook restore page-in, trampoline cleanup, and EDID date/product all-same fix. Fresh passes full standard Verifier: clean boot, 3x enable/disable, reboot-while-enabled, and <strong>uninstall while enabled</strong> (service 1060, driver file removed). Lab build109 passes UEFI/TPM/secure-boot posture, BCD, Storage WMI, raw/mount/USN, DeviceGuard WMI, reboot restore, and live uninstall.</p>
-      <p><strong>30-minute Driver Verifier soak is running</strong> on Fresh. Trace cleanup audit is underway (heavy uninstall rotates SetupAPI logs and deletes USN journal/shadow copies; Lab left DriverStore package + locked driver file residue to clean). Next: finish soak/audit, then main-PC ROB RUN/EAC attempt and tester one-button package.</p>
+      <p class="bigline">Core spoof + posture + full Driver Verifier lifecycle are solid on Lab + Fresh - <em>remaining work is the tester auto-start timing fix, packaging, signing, and bare-metal proof.</em></p>
+      <p><strong>Build109</strong> (commit <code>14689b9</code>) is verified and committed: full standard Driver Verifier lifecycle PASS, including enabled-uninstall, and <strong>30-minute Verifier soak PASS (60 iterations, 0 failures)</strong>. Lab UEFI/TPM build109 full check passed; trace cleanup audit completed (DriverStore package cleanup added; Lab clean uninstall verified; Fresh CrashControl/markers restored).</p>
+      <p><strong>Build114 WIP (uncommitted):</strong> added one-button tester setup (auto-start task <code>RobSpoofAutoEnable</code> + <code>kspoofctl autostart</code>, auto-reboot after first setup; uninstall removes task/exe/DriverStore package). Lab auto-enable + clean uninstall PASS. Open: Fresh under Verifier hit an early auto-start/Welcome or enabled-uninstall hang; build114 debug fields (<code>ReleaseStage</code>) isolate the remaining timing issue before final build/package.</p>
       <p><strong>Tester PC collector ready:</strong> <code>tools/Collect-TesterPC.zip</code> collects OS/UEFI/SecureBoot/BCD/VBS-HVCI/BitLocker/TPM/CPU/motherboard/BIOS/RAM/GPU/EDID/disks/MAC/Windows IDs/RobSpoof state into <code>summary.txt</code> + <code>tester-info.json</code> + raw logs, zipped for sending back. Tested on host + Lab (elevated TPM/UEFI).</p>
       <div class="tags">
         <span class="tag ok">Core spoof live</span>
@@ -118,9 +118,10 @@ body.locked #gate{display:flex}
         <span class="tag ok">Posture spoofed</span>
         <span class="tag ok">g_CiOptions live</span>
         <span class="tag ok">Verifier lifecycle PASS</span>
+        <span class="tag ok">30-min soak PASS</span>
+        <span class="tag ok">Trace cleanup clean (Lab)</span>
         <span class="tag ok">Tester collector ready</span>
-        <span class="tag warn">30-min soak running</span>
-        <span class="tag warn">Trace audit pending</span>
+        <span class="tag warn">Auto-start timing WIP</span>
         <span class="tag warn">Signing external</span>
         <span class="tag warn">Bare-metal pending</span>
       </div>
@@ -135,24 +136,24 @@ body.locked #gate{display:flex}
     <div class="next-grid">
       <div>
         <ol>
-          <li><strong>Stability:</strong> finish 30-min Driver Verifier soak + trace cleanup audit (clean DriverStore/driver-file residue, restore Fresh CrashControl settings), rerun eaccheck on both VMs.</li>
-          <li><strong>Tester package:</strong> implement one-button auto Test Signing setup + package alpha build; tester PC collector ready.</li>
-          <li><strong>Main-PC attempt:</strong> one setup reboot with build109, enable, collect ROB RUN / EAC logs.</li>
+          <li><strong>Auto-start fix:</strong> finish isolating Fresh early auto-start/enabled-uninstall timing hang (build114 debug <code>ReleaseStage</code>), move task to delayed/logon trigger if needed, remove debug fields, rebuild/sign/verify final build + commit.</li>
+          <li><strong>Tester package:</strong> package alpha build with auto Test Signing/setup task; tester PC collector ready.</li>
+          <li><strong>Main-PC attempt:</strong> one setup reboot with final build, enable, collect ROB RUN / EAC logs.</li>
           <li><strong>Production gate:</strong> if signer rejected - EV code-signing cert + Microsoft Partner Center attestation signing.</li>
           <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID anchors if still flagged.</li>
         </ol>
       </div>
       <div>
         <div class="note">
-          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, runtime <strong>g_CiOptions</strong> TESTSIGN clear/restore, reboot restores, GUI, <strong>full Driver Verifier lifecycle on Fresh (boot, cycles, reboot-while-enabled, enabled-uninstall)</strong>, Lab build109 UEFI/TPM full check.<br><br>
-          <strong>Honest anchors / residuals:</strong> 30-min soak running, trace audit found DriverStore package + locked driver file residue on Lab, heavy cleanup deletes USN journal/shadow copies, TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names original, VM markers remain, Test Mode watermark.
+          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, runtime <strong>g_CiOptions</strong> TESTSIGN clear/restore, reboot restores, GUI, <strong>full Driver Verifier lifecycle + 30-min soak PASS</strong>, Lab UEFI/TPM full check, trace cleanup + DriverStore package uninstall cleanup, tester PC collector, auto-start setup tested on Lab.<br><br>
+          <strong>Honest anchors / residuals:</strong> auto-start early timing/uninstall hang under Verifier still under fix (build114 debug), TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names original, VM markers remain, Test Mode watermark.
         </div>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-20 - 81% overall - driver build109 - private status page</span>
+    <span>Last updated: 2026-12-20 - 81% overall - build109 committed / build114 WIP - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
@@ -178,16 +179,18 @@ const mods = [
   "Clean install / enable / disable / restore / uninstall", "Reboot-while-enabled restores originals + service running",
   "Self-check 48/48 allPassed=1", "FastIo fix, pending-IRP fix, unload drain", "Restore returns OK; service 1060 after cleanup"
  ], todo:[]},
- {title:"GUI &amp; Usability", pct:95, weight:"weight 5%", accent:"#36d7ff", done:[
+ {title:"GUI &amp; Usability", pct:96, weight:"weight 5%", accent:"#36d7ff", done:[
   "Neon dark dashboard + status pill", "Owner-drawn action buttons + colored posture rows",
+  "One-button auto Test Signing setup task + auto restart (Lab auto-enable PASS)",
   "Launch-verified on Lab; binary synced to Fresh"
- ], todo:["<small>Full end-to-end click-through on main PC</small>"]},
- {title:"Stability &amp; Hardening", pct:85, weight:"weight 15%", accent:"#ffbe50", done:[
+ ], todo:["<small>Full end-to-end click-through on main PC / tester PC</small>"]},
+ {title:"Stability &amp; Hardening", pct:90, weight:"weight 15%", accent:"#ffbe50", done:[
   "VM lifecycle + reboot + restore tested", "Hook engine nested/far-branch fallback",
   "Physical SMBIOS hook + unmapping verified", "DTrace + VerifyDrivers audited clean",
   "Build109 full Driver Verifier lifecycle PASS: boot, cycles, reboot, enabled-uninstall",
-  "Pageable hook restore page-in + trampoline cleanup + EDID date/product fix"
- ], todo:["<strong>30-min Verifier soak</strong> running on Fresh","<strong>Trace cleanup audit</strong> + clean DriverStore/driver-file residue","Restore Fresh CrashControl test settings; optional RX trampolines / neutral names"]},
+  "30-min Verifier soak PASS (60 iterations, 0 failures)",
+  "Trace cleanup audit + DriverStore package/driver-file/cert cleanup (Lab clean uninstall)"
+ ], todo:["<strong>Auto-start timing/uninstall under Verifier</strong> fix (build114 debug ReleaseStage) + remove debug fields","Final build regression + commit/push; optional RX trampolines / neutral names"]},
  {title:"Production Signing", pct:45, weight:"weight 10%", accent:"#ffbe50", done:[
   "Test-signed sys + cat build pipeline works", "INF/cer/debug PDB symbols ready",
   "Posture spoof lets test-signed hide Test Mode"
