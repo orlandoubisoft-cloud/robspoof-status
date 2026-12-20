@@ -58,9 +58,31 @@ body{margin:0;min-height:100vh;color:var(--text);font-family:"Segoe UI",Inter,sy
 .note{color:var(--muted);font-size:11.5px;line-height:1.6;border-left:2px solid var(--line);padding-left:14px}
 footer{margin-top:28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#61789b;font-size:11px;letter-spacing:.04em}
 @media(max-width:800px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.next-grid{grid-template-columns:1fr}.ring-card{flex-direction:row;gap:22px;justify-content:flex-start}.ring-wrap{width:150px;height:150px}.ring-wrap svg{width:150px;height:150px}.ring-txt strong{font-size:38px}}
+body.locked .wrap{filter:blur(7px);pointer-events:none;user-select:none}
+#gate{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:rgba(4,7,14,.78);backdrop-filter:blur(10px)}
+body.locked #gate{display:flex}
+.gatecard{width:min(92vw,390px);padding:30px 28px;background:linear-gradient(145deg,#121d32,#0b1220);border:1px solid #2b4169;border-radius:22px;box-shadow:0 25px 80px rgba(0,0,0,.6),0 0 45px rgba(54,215,255,.08);text-align:center}
+.gatecard .lock{font-size:34px;filter:drop-shadow(0 0 16px rgba(54,215,255,.55))}
+.gatecard h2{margin:10px 0 4px;font-size:19px;letter-spacing:.08em}
+.gatecard p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.5}
+.gatecard input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2b4169;background:#070c16;color:#e7f0ff;font-size:14px;outline:none;margin-bottom:10px}
+.gatecard input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(54,215,255,.12)}
+.gatecard button{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #8fe9ff;background:linear-gradient(180deg,#41d8ff,#20b8e6);color:#05111a;font-weight:800;letter-spacing:.06em;cursor:pointer}
+.gatecard button:hover{filter:brightness(1.08)}
+#gateerr{min-height:18px;margin-top:10px;color:var(--red);font-size:12px}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate">
+  <div class="gatecard">
+    <div class="lock">🔒</div>
+    <h2>PRIVATE ACCESS</h2>
+    <p>RobSpoof progress board — enter access key to continue.</p>
+    <input id="gatepw" type="password" placeholder="Access key" autocomplete="current-password">
+    <button id="gatebtn">UNLOCK</button>
+    <div id="gateerr"></div>
+  </div>
+</div>
 <div class="wrap">
   <div class="top">
     <div class="brand">
@@ -182,6 +204,27 @@ const circ=2*Math.PI*82;
 ring.style.strokeDasharray=circ; ring.style.strokeDashoffset=circ;
 setTimeout(()=>{ring.style.strokeDashoffset=circ*(1-overall/100)},100);
 let shown=0; const iv=setInterval(()=>{shown++; if(shown>=overall){txt.textContent=overall+'%';clearInterval(iv)} else txt.textContent=shown+'%'},14);
+</script>
+
+<script>
+(function(){
+  const HASH='b2e3e5b36479097555140ad5eb822f6eef83aaf45240e16ba37911099fd9a538';
+  const body=document.body, gate=document.getElementById('gate'), pw=document.getElementById('gatepw'), btn=document.getElementById('gatebtn'), err=document.getElementById('gateerr');
+  function open(){ body.classList.remove('locked'); if(gate) gate.remove(); }
+  if(sessionStorage.getItem('rs_unlock')==='1'){ open(); return; }
+  async function tryUnlock(){
+    const v=pw.value; err.textContent='';
+    try{
+      const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+      const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      if(hex===HASH){ sessionStorage.setItem('rs_unlock','1'); open(); }
+      else { err.textContent='Wrong access key.'; pw.select(); }
+    }catch(e){ err.textContent='Crypto unavailable — open over HTTPS.'; }
+  }
+  btn.addEventListener('click', tryUnlock);
+  pw.addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+  setTimeout(()=>pw.focus(),80);
+})();
 </script>
 </body>
 </html>
