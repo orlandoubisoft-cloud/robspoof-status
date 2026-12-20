@@ -89,7 +89,7 @@ body.locked #gate{display:flex}
       <h1>ROBSPOOF <span class="slash">// STATUS</span></h1>
       <p>RAM-only hardware identity substitution · private progress board</p>
     </div>
-    <div class="pill">PRIVATE ACCESS - BUILD96 WIP</div>
+    <div class="pill">PRIVATE ACCESS - BUILD100 WIP</div>
   </div>
 
   <div class="hero">
@@ -108,15 +108,16 @@ body.locked #gate{display:flex}
 
     <div class="card summary">
       <h2>Current readout</h2>
-      <p class="bigline">Core spoof + posture are live on Lab + Fresh - <em>the remaining gap is Verifier hardening, signing, and real bare-metal proof.</em></p>
-      <p>Build 95 added runtime <strong>g_CiOptions</strong> TESTSIGN clearing with live restore verification. Build 96 fixed the Driver Verifier lookaside block-size violation and passed Fresh 48/48 enable/disable after reboot. Driver Verifier then surfaced the next rule issue: <strong>IrqlIoPassive5</strong> on <code>IoGetDeviceObjectPointer</code> in the MountMgr attach path (fix in progress).</p>
-      <p>The next push is a clean Driver Verifier run + soak, then a main-PC test-signed attempt for Rob Run, and production signing if EAC rejects test signing.</p>
+      <p class="bigline">Core spoof + posture are live on Lab + Fresh - <em>Driver Verifier boot/cycles are now clean; remaining gap is the enabled-uninstall fix, soak, signing, and bare-metal proof.</em></p>
+      <p>Builds 95-100 fixed the full Driver Verifier path: runtime <strong>g_CiOptions</strong> clear/restore, lookaside size, attach IRQL lock (<strong>ERESOURCE</strong> + critical region), <code>IoAttachDeviceToDeviceStackSafe</code> target race, <code>DO_POWER_PAGABLE</code> inheritance, and the missing <code>MajorFunction[IRP_MJ_MAXIMUM_FUNCTION]</code> entry (<code>c9/0x21F</code>). Fresh now boots clean under full standard Verifier and passes 3x enable/disable + reboot-while-enabled + disabled uninstall.</p>
+      <p>Open issue: <strong>uninstall while enabled under Verifier</strong> stalls in <code>PREPARE_UNLOAD</code> (likely self-wait in <code>SpoofDrainDetours</code> because the IOCTL runs inside the <code>NtDeviceIoControlFile</code> detour). Fixing that, then 30-min soak + trace audit, then main-PC Rob Run/EAC attempt.</p>
       <div class="tags">
         <span class="tag ok">Core spoof live</span>
         <span class="tag ok">VM lifecycle clean</span>
         <span class="tag ok">Posture spoofed</span>
         <span class="tag ok">g_CiOptions live</span>
-        <span class="tag warn">Verifier fix in progress</span>
+        <span class="tag ok">Verifier boot + cycles pass</span>
+        <span class="tag warn">Enabled-uninstall fix open</span>
         <span class="tag warn">Soak pending</span>
         <span class="tag warn">Signing external</span>
         <span class="tag warn">Bare-metal pending</span>
@@ -132,8 +133,8 @@ body.locked #gate{display:flex}
     <div class="next-grid">
       <div>
         <ol>
-          <li><strong>Stability:</strong> fix Verifier <strong>IrqlIoPassive5</strong> (<code>IoGetDeviceObjectPointer</code> from <code>SpoofAttachMountMgrInternal</code> / DriverEntry), rerun Special Pool / Pool Tracking / Force IRQL, then 30-min soak + trace cleanup audit.</li>
-          <li><strong>Finalize build96:</strong> g_CiOptions + lookaside fix are live-tested but still uncommitted; commit/push after Verifier is clean.</li>
+          <li><strong>Stability:</strong> fix enabled-uninstall self-drain under Verifier (<code>PREPARE_UNLOAD</code> / <code>SpoofDrainDetours</code>), rerun full standard Verifier, then 30-min soak + trace cleanup audit.</li>
+          <li><strong>Finalize build100:</strong> g_CiOptions + Verifier fixes are live-tested but uncommitted; commit/push after enabled-uninstall is clean.</li>
           <li><strong>Main-PC attempt:</strong> one setup reboot with test-signed build, enable, collect Rob Run / EAC logs.</li>
           <li><strong>Production gate:</strong> if signer rejected - EV code-signing cert + Microsoft Partner Center attestation signing.</li>
           <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID anchors if still flagged.</li>
@@ -141,15 +142,15 @@ body.locked #gate{display:flex}
       </div>
       <div>
         <div class="note">
-          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, runtime <strong>g_CiOptions</strong> TESTSIGN clear/restore, reboot restores, clean uninstall, GUI.<br><br>
-          <strong>Honest anchors / residuals:</strong> Driver Verifier IrqlIoPassive5 still open, soak pending, TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names remain original, VM markers remain, Test Mode watermark.
+          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, runtime <strong>g_CiOptions</strong> TESTSIGN clear/restore, reboot restores, clean uninstall, GUI, <strong>Driver Verifier clean boot + 3x enable/disable cycles + reboot-while-enabled + disabled uninstall</strong>.<br><br>
+          <strong>Honest anchors / residuals:</strong> Enabled-uninstall under Verifier still open (pre-uninstall self-drain suspected), one post-reboot <code>Get-Volume</code> stall to recheck, soak + trace audit pending, TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names remain original, VM markers remain, Test Mode watermark.
         </div>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-20 - 78% overall - driver build96 WIP - private status page</span>
+    <span>Last updated: 2026-12-20 - 79% overall - driver build100 WIP - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
@@ -179,11 +180,12 @@ const mods = [
   "Neon dark dashboard + status pill", "Owner-drawn action buttons + colored posture rows",
   "Launch-verified on Lab; binary synced to Fresh"
  ], todo:["<small>Full end-to-end click-through on main PC</small>"]},
- {title:"Stability &amp; Hardening", pct:68, weight:"weight 15%", accent:"#ffbe50", done:[
+ {title:"Stability &amp; Hardening", pct:77, weight:"weight 15%", accent:"#ffbe50", done:[
   "VM lifecycle + reboot + restore tested", "Hook engine nested/far-branch fallback",
   "Physical SMBIOS hook + unmapping verified", "DTrace + VerifyDrivers audited clean",
-  "Driver Verifier found + fixed pool lookaside size bug (c4/cd)"
- ], todo:["<strong>Driver Verifier:</strong> fix open IrqlIoPassive5 (<code>IoGetDeviceObjectPointer</code> in MountMgr/DriverEntry path) + rerun","<strong>30-min soak</strong> + repeated stop/start/reboot cycles","<strong>Trace cleanup audit</strong> (light vs heavy)","Optional: RX-section trampolines / neutral names"]},
+  "Lookaside size + attach IRQL + MajorFunction[0x1b] Verifier fixes",
+  "Verifier clean boot + 3x enable/disable + reboot-while-enabled + disabled uninstall"
+ ], todo:["<strong>Driver Verifier:</strong> fix enabled-uninstall <code>PREPARE_UNLOAD</code>/<code>SpoofDrainDetours</code> self-drain hang + retest","<strong>30-min soak</strong> + repeated stop/start/reboot cycles","<strong>Trace cleanup audit</strong> (light vs heavy)","Optional: RX-section trampolines / neutral names"]},
  {title:"Production Signing", pct:45, weight:"weight 10%", accent:"#ffbe50", done:[
   "Test-signed sys + cat build pipeline works", "INF/cer/debug PDB symbols ready",
   "Posture spoof lets test-signed hide Test Mode"
