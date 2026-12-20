@@ -123,7 +123,7 @@ body.locked #gate{display:flex}
       <h2>Current readout</h2>
       <p class="bigline">Core spoof + posture + full Driver Verifier lifecycle are solid on Lab + Fresh - <em>remaining work is the tester auto-start timing fix, packaging, signing, and bare-metal proof.</em></p>
       <p><strong>Build109</strong> (commit <code>14689b9</code>) is verified and committed: full standard Driver Verifier lifecycle PASS, including enabled-uninstall, and <strong>30-minute Verifier soak PASS (60 iterations, 0 failures)</strong>. Lab UEFI/TPM build109 full check passed; trace cleanup audit completed (DriverStore package cleanup added; Lab clean uninstall verified; Fresh CrashControl/markers restored).</p>
-      <p><strong>Build114 WIP (uncommitted):</strong> added one-button tester setup (auto-start task <code>RobSpoofAutoEnable</code> + <code>kspoofctl autostart</code>, auto-reboot after first setup; uninstall removes task/exe/DriverStore package). Lab auto-enable + clean uninstall PASS. Open: Fresh under Verifier hit an early auto-start/Welcome or enabled-uninstall hang; build114 debug fields (<code>ReleaseStage</code>) isolate the remaining timing issue before final build/package.</p>
+      <p><strong>Build120 WIP (uncommitted):</strong> added one-button tester setup (auto-start task <code>RobSpoofAutoEnable</code> + <code>kspoofctl autostart</code>, auto-reboot; uninstall removes task/exe/DriverStore package) and a safer hook-install path: 12/13 hooks use a 2-byte short jump into nearby <code>0xCC</code> padding relay (<code>hot=0x37DF</code>, <code>abs=0</code>; <code>FWVAR_ZW</code> falls back) removing the stale-prologue race. Diagnostics found the remaining hang: under early auto-start + Driver Verifier an explorer <code>QSI 0x86</code> call blocks inside <code>ExpQuerySystemInformation -> ExHandleSPCall2 -> KeExpandKernelStackAndCalloutEx</code> (<code>detour=1, qstage=2, relstage=4</code>), which also hangs enabled-uninstall drain. Added temporary <code>dumpstack</code> IOCTL to capture that thread stack; latest boot left service not started. Next: inspect stack, fix timing, remove debug fields, final regression + commit.</p>
       <p><strong>Tester PC collector ready:</strong> <code>tools/Collect-TesterPC.zip</code> collects OS/UEFI/SecureBoot/BCD/VBS-HVCI/BitLocker/TPM/CPU/motherboard/BIOS/RAM/GPU/EDID/disks/MAC/Windows IDs/RobSpoof state into <code>summary.txt</code> + <code>tester-info.json</code> + raw logs, zipped for sending back. Tested on host + Lab (elevated TPM/UEFI).</p>
       <div class="tags">
         <span class="tag ok">Core spoof live</span>
@@ -135,7 +135,7 @@ body.locked #gate{display:flex}
         <span class="tag ok">30-min soak PASS</span>
         <span class="tag ok">Trace cleanup clean (Lab)</span>
         <span class="tag ok">Tester collector ready</span>
-        <span class="tag warn">Auto-start timing WIP</span>
+        <span class="tag warn">Auto-start / QSI 0x86 WIP</span>
         <span class="tag warn">Signing external</span>
         <span class="tag warn">Bare-metal pending</span>
       </div>
@@ -150,7 +150,7 @@ body.locked #gate{display:flex}
     <div class="next-grid">
       <div>
         <ol>
-          <li><strong>Auto-start fix:</strong> finish isolating Fresh early auto-start/enabled-uninstall timing hang (build114 debug <code>ReleaseStage</code>), move task to delayed/logon trigger if needed, remove debug fields, rebuild/sign/verify final build + commit.</li>
+          <li><strong>Auto-start fix:</strong> inspect <code>dumpstack</code> capture for the stuck explorer <code>QSI 0x86</code> callout under early auto-start + Verifier, move task to delayed/logon trigger if needed, remove debug fields, rebuild/sign/verify final build + commit.</li>
           <li><strong>Tester package:</strong> package alpha build with auto Test Signing/setup task; tester PC collector ready.</li>
           <li><strong>Main-PC attempt:</strong> one setup reboot with final build, enable, collect ROB RUN / EAC logs.</li>
           <li><strong>Production gate:</strong> if signer rejected - EV code-signing cert + Microsoft Partner Center attestation signing.</li>
@@ -160,14 +160,14 @@ body.locked #gate{display:flex}
       <div>
         <div class="note">
           <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, runtime <strong>g_CiOptions</strong> TESTSIGN clear/restore, reboot restores, GUI, <strong>full Driver Verifier lifecycle + 30-min soak PASS</strong>, Lab UEFI/TPM full check, trace cleanup + DriverStore package uninstall cleanup, tester PC collector, auto-start setup tested on Lab.<br><br>
-          <strong>Honest anchors / residuals:</strong> auto-start early timing/uninstall hang under Verifier still under fix (build114 debug), TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names original, VM markers remain, Test Mode watermark.
+          <strong>Honest anchors / residuals:</strong> early auto-start <code>QSI 0x86</code> callout wait + uninstall drain hang under Verifier still under fix (build120 dumpstack debug), TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names original, VM markers remain, Test Mode watermark.
         </div>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-20 - 81% overall / 94% VM completion - build109 committed / build114 WIP - private status page</span>
+    <span>Last updated: 2026-12-20 - 82% overall / 94% VM completion - build109 committed / build120 WIP - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
@@ -198,10 +198,10 @@ const mods = [
   "One-button auto Test Signing setup task + auto restart (Lab auto-enable PASS)",
   "Launch-verified on Lab; binary synced to Fresh"
  ], todo:["<small>Full end-to-end click-through on main PC / tester PC</small>"]},
- {title:"Stability &amp; Hardening", pct:90, weight:"weight 15%", accent:"#ffbe50", done:[
+ {title:"Stability &amp; Hardening", pct:91, weight:"weight 15%", accent:"#ffbe50", done:[
   "VM lifecycle + reboot + restore tested", "Hook engine nested/far-branch fallback",
   "Physical SMBIOS hook + unmapping verified", "DTrace + VerifyDrivers audited clean",
-  "Build109 full Driver Verifier lifecycle PASS: boot, cycles, reboot, enabled-uninstall",
+  "Build109 full Driver Verifier lifecycle PASS: boot, cycles, reboot, enabled-uninstall", "Build120 hotpatch hook-install relay (2-byte short jump via CC padding, 12/13 hooks) + QSI 0x86 diagnostics/dumpstack",
   "30-min Verifier soak PASS (60 iterations, 0 failures)",
   "Trace cleanup audit + DriverStore package/driver-file/cert cleanup (Lab clean uninstall)"
  ], todo:["<strong>Auto-start timing/uninstall under Verifier</strong> fix (build114 debug ReleaseStage) + remove debug fields","Final build regression + commit/push; optional RX trampolines / neutral names"]},
