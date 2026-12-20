@@ -124,7 +124,7 @@ body.locked #gate{display:flex}
       <p class="bigline">Core spoof + posture + full Driver Verifier lifecycle are solid on Lab + Fresh - <em>remaining work is the tester auto-start timing fix, packaging, signing, and bare-metal proof.</em></p>
       <p><strong>Build109</strong> (commit <code>14689b9</code>) is verified and committed: full standard Driver Verifier lifecycle PASS, including enabled-uninstall, and <strong>30-minute Verifier soak PASS (60 iterations, 0 failures)</strong>. Lab UEFI/TPM build109 full check passed; trace cleanup audit completed (DriverStore package cleanup added; Lab clean uninstall verified; Fresh CrashControl/markers restored).</p>
       <p><strong>Build120 WIP (uncommitted):</strong> added one-button tester setup (auto-start task <code>RobSpoofAutoEnable</code> + <code>kspoofctl autostart</code>, auto-reboot; uninstall removes task/exe/DriverStore package) and a safer hook-install path: 12/13 hooks use a 2-byte short jump into nearby <code>0xCC</code> padding relay (<code>hot=0x37DF</code>, <code>abs=0</code>; <code>FWVAR_ZW</code> falls back) removing the stale-prologue race. Diagnostics found the remaining hang: under early auto-start + Driver Verifier an explorer <code>QSI 0x86</code> call blocks inside <code>ExpQuerySystemInformation -> ExHandleSPCall2 -> KeExpandKernelStackAndCalloutEx</code> (<code>detour=1, qstage=2, relstage=4</code>), which also hangs enabled-uninstall drain. Added temporary <code>dumpstack</code> IOCTL to capture that thread stack; latest boot left service not started. Next: inspect stack, fix timing, remove debug fields, final regression + commit.</p>
-      <p><strong>Tester PC collector ready:</strong> <code>tools/Collect-TesterPC.zip</code> collects OS/UEFI/SecureBoot/BCD/VBS-HVCI/BitLocker/TPM/CPU/motherboard/BIOS/RAM/GPU/EDID/disks/MAC/Windows IDs/RobSpoof state into <code>summary.txt</code> + <code>tester-info.json</code> + raw logs, zipped for sending back. Tested on host + Lab (elevated TPM/UEFI).</p>
+      <p><strong>Tester baseline received:</strong> <code>DESKTOP-HU4HKRM</code> (Windows 11 Pro 26H2 build 26300.10251, UEFI, Secure Boot ON, AMD TPM 2.0 ready, VBS off/hypervisorlaunchtype Off, HVCI off, BitLocker off, Ryzen 7800X3D, MSI B650-A WIFI, RTX 5070 + AMD iGPU, 3 disks, real Samsung EDID serials, no RobSpoof installed). French BIOS checklist sent: disable Secure Boot keep UEFI, keep AMD fTPM (do not clear), enable SVM + IOMMU, rerun collector; Windows <code>hypervisorlaunchtype auto</code> later. <strong>Win11 26H2 build 26300 compatibility deferred until user green light.</strong></p>
       <div class="tags">
         <span class="tag ok">Core spoof live</span>
         <span class="tag ok">VM lifecycle clean</span>
@@ -167,7 +167,7 @@ body.locked #gate{display:flex}
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-20 - 82% overall / 94% VM completion - build109 committed / build120 WIP - private status page</span>
+    <span>Last updated: 2026-12-20 - 82% overall / 94% VM completion - build109 committed / build120 WIP - PAUSED awaiting green light - Win11 26H2 tester validation later - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
