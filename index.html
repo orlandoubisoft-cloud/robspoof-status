@@ -14,7 +14,7 @@ body{margin:0;min-height:100vh;color:var(--text);font-family:"Segoe UI",Inter,sy
 .brand .slash{color:var(--purple);font-size:.45em;letter-spacing:.14em;vertical-align:middle;margin-left:8px;text-shadow:0 0 18px rgba(198,120,235,.6)}
 .brand p{margin:10px 0 0;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .pill{border:1px solid var(--green);color:var(--green);background:rgba(16,32,28,.7);padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.12em;box-shadow:0 0 22px rgba(80,235,159,.12)}
-.hero{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-top:26px}
+.hero{display:grid;grid-template-columns:280px 280px 1fr;gap:18px;margin-top:26px}
 .card{background:linear-gradient(145deg,rgba(19,29,49,.96),rgba(12,18,32,.96));border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .ring-card{padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .ring-wrap{position:relative;width:200px;height:200px}
@@ -106,6 +106,19 @@ body.locked #gate{display:flex}
       <p>Estimated weighted readiness across the full RobSpoof goal.</p>
     </div>
 
+    <div class="card ring-card">
+      <div class="ring-wrap">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <defs><linearGradient id="gradvm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#50eb9f"/><stop offset=".55" stop-color="#36d7ff"/><stop offset="1" stop-color="#8b9dff"/></linearGradient></defs>
+          <circle class="ring-bg" cx="100" cy="100" r="82" fill="none" stroke-width="12"/>
+          <circle id="ringvm" class="ring-fg" cx="100" cy="100" r="82" fill="none" stroke="url(#gradvm)" stroke-linecap="round" stroke-width="12" stroke-dasharray="515.22" stroke-dashoffset="515.22"/>
+        </svg>
+        <div class="ring-txt"><strong id="vmOverall">0%</strong><span>VM ready</span></div>
+      </div>
+      <h2>VM test-bed completion</h2>
+      <p>Weighted across the 6 VM-verifiable areas (excludes signing + bare-metal).</p>
+    </div>
+
     <div class="card summary">
       <h2>Current readout</h2>
       <p class="bigline">Core spoof + posture + full Driver Verifier lifecycle are solid on Lab + Fresh - <em>remaining work is the tester auto-start timing fix, packaging, signing, and bare-metal proof.</em></p>
@@ -118,6 +131,7 @@ body.locked #gate{display:flex}
         <span class="tag ok">Posture spoofed</span>
         <span class="tag ok">g_CiOptions live</span>
         <span class="tag ok">Verifier lifecycle PASS</span>
+        <span class="tag ok">VM 94% ready</span>
         <span class="tag ok">30-min soak PASS</span>
         <span class="tag ok">Trace cleanup clean (Lab)</span>
         <span class="tag ok">Tester collector ready</span>
@@ -153,7 +167,7 @@ body.locked #gate{display:flex}
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-20 - 81% overall - build109 committed / build114 WIP - private status page</span>
+    <span>Last updated: 2026-12-20 - 81% overall / 94% VM completion - build109 committed / build114 WIP - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
@@ -214,6 +228,13 @@ const circ=2*Math.PI*82;
 ring.style.strokeDasharray=circ; ring.style.strokeDashoffset=circ;
 setTimeout(()=>{ring.style.strokeDashoffset=circ*(1-overall/100)},100);
 let shown=0; const iv=setInterval(()=>{shown++; if(shown>=overall){txt.textContent=overall+'%';clearInterval(iv)} else txt.textContent=shown+'%'},14);
+let vmTotal=0; const vmWeights=[20,15,15,10,5,15];
+for(let i=0;i<6;i++) vmTotal+=mods[i].pct*vmWeights[i]/100;
+const vmOverall=Math.round(vmTotal/80*100);
+const ringvm=document.getElementById('ringvm'), vmTxt=document.getElementById('vmOverall');
+ringvm.style.strokeDasharray=circ; ringvm.style.strokeDashoffset=circ;
+setTimeout(()=>{ringvm.style.strokeDashoffset=circ*(1-vmOverall/100)},160);
+let vShown=0; const iv2=setInterval(()=>{vShown++; if(vShown>=vmOverall){vmTxt.textContent=vmOverall+'%';clearInterval(iv2)} else vmTxt.textContent=vShown+'%'},14);
 </script>
 
 <script>
