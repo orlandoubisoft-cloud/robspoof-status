@@ -1,0 +1,187 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RobSpoof // Progress</title>
+<style>
+:root{--bg:#070a12;--bg2:#0c1220;--card:#101828;--line:#223554;--cyan:#36d7ff;--purple:#c678eb;--green:#50eb9f;--amber:#ffbe50;--red:#ff6b7d;--text:#e7f0ff;--muted:#8499bb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:"Segoe UI",Inter,system-ui,sans-serif;background:radial-gradient(1200px 600px at 85% -10%,#15253f 0,transparent 55%),radial-gradient(900px 500px at -10% 20%,#221536 0,transparent 50%),linear-gradient(180deg,var(--bg),var(--bg2));}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 22px 60px}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.brand h1{margin:0;font-size:clamp(32px,5vw,52px);letter-spacing:.04em;line-height:1;font-weight:900;text-shadow:0 0 26px rgba(54,215,255,.35)}
+.brand .slash{color:var(--purple);font-size:.45em;letter-spacing:.14em;vertical-align:middle;margin-left:8px;text-shadow:0 0 18px rgba(198,120,235,.6)}
+.brand p{margin:10px 0 0;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.pill{border:1px solid var(--green);color:var(--green);background:rgba(16,32,28,.7);padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.12em;box-shadow:0 0 22px rgba(80,235,159,.12)}
+.hero{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-top:26px}
+.card{background:linear-gradient(145deg,rgba(19,29,49,.96),rgba(12,18,32,.96));border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.ring-card{padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.ring-wrap{position:relative;width:200px;height:200px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{stroke:#1a2b46}.ring-fg{stroke:url(#grad);stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(54,215,255,.45));transition:stroke-dashoffset 1s ease}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-txt strong{font-size:52px;line-height:1;color:#fff;text-shadow:0 0 24px rgba(54,215,255,.35)}
+.ring-txt span{font-size:11px;color:var(--muted);letter-spacing:.18em;margin-top:7px;text-transform:uppercase}
+.ring-card h2{margin:16px 0 4px;font-size:15px;letter-spacing:.1em;color:var(--cyan);text-transform:uppercase;text-align:center}
+.ring-card p{margin:0;color:var(--muted);font-size:12px;text-align:center;line-height:1.5}
+.summary{padding:26px 28px}
+.summary h2{margin:0 0 14px;color:var(--cyan);font-size:14px;letter-spacing:.14em;text-transform:uppercase}
+.bigline{font-size:clamp(20px,2.4vw,28px);font-weight:800;line-height:1.25;margin:0 0 12px}
+.bigline em{font-style:normal;color:var(--cyan)}
+.summary p{color:#b9c9e3;line-height:1.65;font-size:14px;margin:0 0 12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{border:1px solid #2b4169;background:#0d1729;color:#a9c1e6;border-radius:999px;padding:6px 11px;font-size:11px;letter-spacing:.04em}
+.tag.ok{border-color:#1f6a53;color:var(--green);background:#0d231d}
+.tag.warn{border-color:#6b4a1f;color:var(--amber);background:#221a0c}
+.section-title{display:flex;align-items:center;gap:12px;margin:30px 0 14px;color:var(--muted);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.section-title:after{content:"";height:1px;background:var(--line);flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mod{padding:20px 20px 18px;position:relative;overflow:hidden}
+.mod:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--accent,var(--cyan))}
+.mod-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px}
+.mod h3{margin:0;font-size:15px;letter-spacing:.04em}
+.mod .pct{font-weight:900;font-size:20px;color:var(--accent,var(--cyan));text-shadow:0 0 16px color-mix(in srgb,var(--accent,var(--cyan)) 40%,transparent)}
+.mod .weight{color:var(--muted);font-size:11px;margin-bottom:11px}
+.bar{height:8px;background:#17253c;border-radius:99px;overflow:hidden;margin-bottom:13px}
+.bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent,var(--cyan)),#fff6);transition:width 1.1s ease}
+.mod ul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55;color:#b6c7e2}
+.mod li{padding-left:16px;position:relative;margin:4px 0}
+.mod li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.mod li.todo:before{content:"○";color:var(--amber)}
+.mod li small{color:var(--muted)}
+.next{margin-top:26px;padding:22px 24px}
+.next h2{margin:0 0 12px;color:var(--purple);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.next-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.next ol,.next ul{margin:0;padding-left:20px;color:#c4d3ea;font-size:13px;line-height:1.7}
+.next li strong{color:#fff}
+.note{color:var(--muted);font-size:11.5px;line-height:1.6;border-left:2px solid var(--line);padding-left:14px}
+footer{margin-top:28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#61789b;font-size:11px;letter-spacing:.04em}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.next-grid{grid-template-columns:1fr}.ring-card{flex-direction:row;gap:22px;justify-content:flex-start}.ring-wrap{width:150px;height:150px}.ring-wrap svg{width:150px;height:150px}.ring-txt strong{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <h1>ROBSPOOF <span class="slash">// STATUS</span></h1>
+      <p>RAM-only hardware identity substitution · private progress board</p>
+    </div>
+    <div class="pill">PRIVATE ACCESS · BUILD89</div>
+  </div>
+
+  <div class="hero">
+    <div class="card ring-card">
+      <div class="ring-wrap">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36d7ff"/><stop offset=".55" stop-color="#8b9dff"/><stop offset="1" stop-color="#c678eb"/></linearGradient></defs>
+          <circle class="ring-bg" cx="100" cy="100" r="82" fill="none" stroke-width="12"/>
+          <circle id="ring" class="ring-fg" cx="100" cy="100" r="82" fill="none" stroke-width="12" stroke-dasharray="515.22" stroke-dashoffset="515.22"/>
+        </svg>
+        <div class="ring-txt"><strong id="overall">0%</strong><span>complete</span></div>
+      </div>
+      <h2>Overall completion</h2>
+      <p>Estimated weighted readiness across the full RobSpoof goal.</p>
+    </div>
+
+    <div class="card summary">
+      <h2>Current readout</h2>
+      <p class="bigline">The core spoof is live on Lab + Fresh — <em>the remaining gap is hardening, signing, and real bare-metal proof.</em></p>
+      <p>Driver build <strong>89</strong> is signed and verified in both VM test beds: clean install, self-check 48/48, Storage WMI, BCD coherence, Secure Boot / VBS-HVCI posture, DeviceGuard WMI, reboot-while-enabled restore, clean uninstall. GUI is polished and launch-verified.</p>
+      <p>The next push is a main-PC test-signed attempt for Rob Run, then stability/hardening and production signing if the anti-cheat rejects test signing.</p>
+      <div class="tags">
+        <span class="tag ok">Core spoof live</span>
+        <span class="tag ok">VM lifecycle clean</span>
+        <span class="tag ok">Posture spoofed</span>
+        <span class="tag warn">g_CiOptions pending</span>
+        <span class="tag warn">Verifier + soak pending</span>
+        <span class="tag warn">Signing external</span>
+        <span class="tag warn">Bare-metal pending</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Where the % lives</div>
+  <div class="grid" id="grid"></div>
+
+  <div class="card next">
+    <h2>Next gates</h2>
+    <div class="next-grid">
+      <div>
+        <ol>
+          <li><strong>g_CiOptions:</strong> verify/locate the live options dword, decide whether to hide TESTSIGN in memory (edits started, uncommitted).</li>
+          <li><strong>Stability:</strong> Driver Verifier (Special Pool / Pool Tracking / Force IRQL), repeated enable/disable/reboot cycles, 30-min soak, trace cleanup audit.</li>
+          <li><strong>Main-PC attempt:</strong> one setup reboot with test-signed build, enable, collect Rob Run / EAC logs.</li>
+          <li><strong>Production gate:</strong> if signer rejected → EV code-signing cert + Microsoft Partner Center attestation signing.</li>
+          <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID anchors if still flagged.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="note">
+          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, reboot restores, clean uninstall, GUI.<br><br>
+          <strong>Honest anchors / residuals:</strong> TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names remain original, VM markers remain, Test Mode watermark.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Last updated: 2026-12-20 · driver build89 · private status page</span>
+    <span>Only you can see this repo &amp; page</span>
+  </footer>
+</div>
+<script>
+const mods = [
+ {title:"Core Hardware Spoofing", pct:92, weight:"weight 20%", accent:"#36d7ff", done:[
+  "48-item table + canonical originals per item/instance",
+  "SMBIOS raw / WMI / registry-mirror / physical copy hook",
+  "Per-disk model, serial, firmware, ATA/SCSI/NVMe/VPD",
+  "Raw MBR signature + NTFS VBR serial", "Volume serial + GPT/partition/volume GUIDs", "MAC via NDIS/NSI/registry/all Win32 paths", "USN journal ID + QSI 0x5A/0x23"
+ ], todo:["<small>EDID/GPU/DXGI/NVAPI/TPM TBS paths partial</small>","<small>MountedDevices value names still original</small>"]},
+ {title:"Windows &amp; EAC Posture", pct:90, weight:"weight 15%", accent:"#c678eb", done:[
+  "BCD testsigning + nointegritychecks hidden", "SecureBoot UEFI var + SetupMode + registry", "QSI 0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX", "DeviceGuard WMI coherent (VBS 2 / HVCI running)",
+  "QSI 0x5A BCD identity coherence", "bcdedit {current} resolves partition=C:"
+ ], todo:["<small>g_CiOptions memory TESTSIGN bit still live</small>","<small>DTrace/Verifier absent on Lab but not spoofed</small>"]},
+ {title:"Storage, Volume &amp; BCD Coherence", pct:96, weight:"weight 15%", accent:"#50eb9f", done:[
+  "Storage WMI Get-Volume + Get-Partition enabled", "Volume aliases cleaned on disable/restore",
+  "GPT + MBR BCD device elements coherent", "MountMgr + MountedDevices data patched",
+  "Storage descriptor / IDENTIFY / SMART / SCSI consistent"
+ ], todo:["<small>MountedDevices value names not renamed</small>"]},
+ {title:"Lifecycle, Restore &amp; Reboot", pct:96, weight:"weight 10%", accent:"#50eb9f", done:[
+  "Clean install / enable / disable / restore / uninstall", "Reboot-while-enabled restores originals + service running",
+  "Self-check 48/48 allPassed=1", "FastIo fix, pending-IRP fix, unload drain", "Restore returns OK; service 1060 after cleanup"
+ ], todo:[]},
+ {title:"GUI &amp; Usability", pct:95, weight:"weight 5%", accent:"#36d7ff", done:[
+  "Neon dark dashboard + status pill", "Owner-drawn action buttons + colored posture rows",
+  "Launch-verified on Lab; binary synced to Fresh"
+ ], todo:["<small>Full end-to-end click-through on main PC</small>"]},
+ {title:"Stability &amp; Hardening", pct:65, weight:"weight 15%", accent:"#ffbe50", done:[
+  "VM lifecycle + reboot + restore tested", "Hook engine nested/far-branch fallback",
+  "Physical SMBIOS hook + unmapping verified", "DTrace + VerifyDrivers audited clean"
+ ], todo:["<strong>Driver Verifier</strong> (Special Pool / Pool Tracking / Force IRQL)","<strong>30-min soak</strong> + repeated stop/start/reboot cycles","<strong>Trace cleanup audit</strong> (light vs heavy)","Optional: RX-section trampolines / neutral names"]},
+ {title:"Production Signing", pct:45, weight:"weight 10%", accent:"#ffbe50", done:[
+  "Test-signed sys + cat build pipeline works", "INF/cer/debug PDB symbols ready",
+  "Posture spoof lets test-signed hide Test Mode"
+ ], todo:["<strong>EV code-signing cert</strong> only if EAC rejects test signing","Microsoft Partner Center attestation submission","Production package / neutral naming decision"]},
+ {title:"Real Bare-Metal Validation", pct:20, weight:"weight 10%", accent:"#ff6b7d", done:[
+  "VM test beds prove EAC query patterns in Windows", "Lab UEFI/TPM + Fresh Legacy matrix covered"
+ ], todo:["<strong>Main-PC setup reboot + enable</strong>","<strong>Rob Run / EAC launch attempt + logs</strong>","Fix any TPM/GPU/EDID anchor if still flagged"]}
+];
+const grid=document.getElementById('grid');
+mods.forEach((m,i)=>{
+ const el=document.createElement('div');el.className='card mod';el.style.setProperty('--accent',m.accent);
+ el.innerHTML=`<div class="mod-head"><h3>${m.title}</h3><span class="pct">${m.pct}%</span></div><div class="weight">${m.weight}</div><div class="bar"><i></i></div><ul>${m.done.map(x=>`<li>${x}</li>`).join('')}${m.todo.map(x=>`<li class="todo">${x}</li>`).join('')}</ul>`;
+ grid.appendChild(el);
+ setTimeout(()=>{el.querySelector('.bar i').style.width=m.pct+'%'},80+i*80);
+});
+let total=0; const weights=[20,15,15,10,5,15,10,10];
+mods.forEach((m,i)=>total+=m.pct*weights[i]/100);
+const overall=Math.round(total);
+const ring=document.getElementById('ring'), txt=document.getElementById('overall');
+const circ=2*Math.PI*82;
+ring.style.strokeDasharray=circ; ring.style.strokeDashoffset=circ;
+setTimeout(()=>{ring.style.strokeDashoffset=circ*(1-overall/100)},100);
+let shown=0; const iv=setInterval(()=>{shown++; if(shown>=overall){txt.textContent=overall+'%';clearInterval(iv)} else txt.textContent=shown+'%'},14);
+</script>
+</body>
+</html>
