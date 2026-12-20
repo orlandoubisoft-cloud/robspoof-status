@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -89,7 +89,7 @@ body.locked #gate{display:flex}
       <h1>ROBSPOOF <span class="slash">// STATUS</span></h1>
       <p>RAM-only hardware identity substitution · private progress board</p>
     </div>
-    <div class="pill">PRIVATE ACCESS · BUILD89</div>
+    <div class="pill">PRIVATE ACCESS - BUILD96 WIP</div>
   </div>
 
   <div class="hero">
@@ -108,15 +108,16 @@ body.locked #gate{display:flex}
 
     <div class="card summary">
       <h2>Current readout</h2>
-      <p class="bigline">The core spoof is live on Lab + Fresh — <em>the remaining gap is hardening, signing, and real bare-metal proof.</em></p>
-      <p>Driver build <strong>89</strong> is signed and verified in both VM test beds: clean install, self-check 48/48, Storage WMI, BCD coherence, Secure Boot / VBS-HVCI posture, DeviceGuard WMI, reboot-while-enabled restore, clean uninstall. GUI is polished and launch-verified.</p>
-      <p>The next push is a main-PC test-signed attempt for Rob Run, then stability/hardening and production signing if the anti-cheat rejects test signing.</p>
+      <p class="bigline">Core spoof + posture are live on Lab + Fresh - <em>the remaining gap is Verifier hardening, signing, and real bare-metal proof.</em></p>
+      <p>Build 95 added runtime <strong>g_CiOptions</strong> TESTSIGN clearing with live restore verification. Build 96 fixed the Driver Verifier lookaside block-size violation and passed Fresh 48/48 enable/disable after reboot. Driver Verifier then surfaced the next rule issue: <strong>IrqlIoPassive5</strong> on <code>IoGetDeviceObjectPointer</code> in the MountMgr attach path (fix in progress).</p>
+      <p>The next push is a clean Driver Verifier run + soak, then a main-PC test-signed attempt for Rob Run, and production signing if EAC rejects test signing.</p>
       <div class="tags">
         <span class="tag ok">Core spoof live</span>
         <span class="tag ok">VM lifecycle clean</span>
         <span class="tag ok">Posture spoofed</span>
-        <span class="tag warn">g_CiOptions pending</span>
-        <span class="tag warn">Verifier + soak pending</span>
+        <span class="tag ok">g_CiOptions live</span>
+        <span class="tag warn">Verifier fix in progress</span>
+        <span class="tag warn">Soak pending</span>
         <span class="tag warn">Signing external</span>
         <span class="tag warn">Bare-metal pending</span>
       </div>
@@ -131,24 +132,24 @@ body.locked #gate{display:flex}
     <div class="next-grid">
       <div>
         <ol>
-          <li><strong>g_CiOptions:</strong> verify/locate the live options dword, decide whether to hide TESTSIGN in memory (edits started, uncommitted).</li>
-          <li><strong>Stability:</strong> Driver Verifier (Special Pool / Pool Tracking / Force IRQL), repeated enable/disable/reboot cycles, 30-min soak, trace cleanup audit.</li>
+          <li><strong>Stability:</strong> fix Verifier <strong>IrqlIoPassive5</strong> (<code>IoGetDeviceObjectPointer</code> from <code>SpoofAttachMountMgrInternal</code> / DriverEntry), rerun Special Pool / Pool Tracking / Force IRQL, then 30-min soak + trace cleanup audit.</li>
+          <li><strong>Finalize build96:</strong> g_CiOptions + lookaside fix are live-tested but still uncommitted; commit/push after Verifier is clean.</li>
           <li><strong>Main-PC attempt:</strong> one setup reboot with test-signed build, enable, collect Rob Run / EAC logs.</li>
-          <li><strong>Production gate:</strong> if signer rejected → EV code-signing cert + Microsoft Partner Center attestation signing.</li>
+          <li><strong>Production gate:</strong> if signer rejected - EV code-signing cert + Microsoft Partner Center attestation signing.</li>
           <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID anchors if still flagged.</li>
         </ol>
       </div>
       <div>
         <div class="note">
-          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, reboot restores, clean uninstall, GUI.<br><br>
-          <strong>Honest anchors / residuals:</strong> TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names remain original, VM markers remain, Test Mode watermark.
+          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, runtime <strong>g_CiOptions</strong> TESTSIGN clear/restore, reboot restores, clean uninstall, GUI.<br><br>
+          <strong>Honest anchors / residuals:</strong> Driver Verifier IrqlIoPassive5 still open, soak pending, TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names remain original, VM markers remain, Test Mode watermark.
         </div>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-20 · driver build89 · private status page</span>
+    <span>Last updated: 2026-12-20 - 78% overall - driver build96 WIP - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
@@ -160,10 +161,11 @@ const mods = [
   "Per-disk model, serial, firmware, ATA/SCSI/NVMe/VPD",
   "Raw MBR signature + NTFS VBR serial", "Volume serial + GPT/partition/volume GUIDs", "MAC via NDIS/NSI/registry/all Win32 paths", "USN journal ID + QSI 0x5A/0x23"
  ], todo:["<small>EDID/GPU/DXGI/NVAPI/TPM TBS paths partial</small>","<small>MountedDevices value names still original</small>"]},
- {title:"Windows &amp; EAC Posture", pct:90, weight:"weight 15%", accent:"#c678eb", done:[
+ {title:"Windows &amp; EAC Posture", pct:95, weight:"weight 15%", accent:"#c678eb", done:[
   "BCD testsigning + nointegritychecks hidden", "SecureBoot UEFI var + SetupMode + registry", "QSI 0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX", "DeviceGuard WMI coherent (VBS 2 / HVCI running)",
-  "QSI 0x5A BCD identity coherence", "bcdedit {current} resolves partition=C:"
- ], todo:["<small>g_CiOptions memory TESTSIGN bit still live</small>","<small>DTrace/Verifier absent on Lab but not spoofed</small>"]},
+  "QSI 0x5A BCD identity coherence", "bcdedit {current} resolves partition=C:",
+  "g_CiOptions TESTSIGN bit cleared in RAM + restored (orig 0xE live)"
+ ], todo:["<small>ci.dll pattern checked on Win11 + Win10; bare-metal main-PC match pending</small>","<small>DTrace/Verifier absent on Lab but not spoofed</small>"]},
  {title:"Storage, Volume &amp; BCD Coherence", pct:96, weight:"weight 15%", accent:"#50eb9f", done:[
   "Storage WMI Get-Volume + Get-Partition enabled", "Volume aliases cleaned on disable/restore",
   "GPT + MBR BCD device elements coherent", "MountMgr + MountedDevices data patched",
@@ -177,10 +179,11 @@ const mods = [
   "Neon dark dashboard + status pill", "Owner-drawn action buttons + colored posture rows",
   "Launch-verified on Lab; binary synced to Fresh"
  ], todo:["<small>Full end-to-end click-through on main PC</small>"]},
- {title:"Stability &amp; Hardening", pct:65, weight:"weight 15%", accent:"#ffbe50", done:[
+ {title:"Stability &amp; Hardening", pct:68, weight:"weight 15%", accent:"#ffbe50", done:[
   "VM lifecycle + reboot + restore tested", "Hook engine nested/far-branch fallback",
-  "Physical SMBIOS hook + unmapping verified", "DTrace + VerifyDrivers audited clean"
- ], todo:["<strong>Driver Verifier</strong> (Special Pool / Pool Tracking / Force IRQL)","<strong>30-min soak</strong> + repeated stop/start/reboot cycles","<strong>Trace cleanup audit</strong> (light vs heavy)","Optional: RX-section trampolines / neutral names"]},
+  "Physical SMBIOS hook + unmapping verified", "DTrace + VerifyDrivers audited clean",
+  "Driver Verifier found + fixed pool lookaside size bug (c4/cd)"
+ ], todo:["<strong>Driver Verifier:</strong> fix open IrqlIoPassive5 (<code>IoGetDeviceObjectPointer</code> in MountMgr/DriverEntry path) + rerun","<strong>30-min soak</strong> + repeated stop/start/reboot cycles","<strong>Trace cleanup audit</strong> (light vs heavy)","Optional: RX-section trampolines / neutral names"]},
  {title:"Production Signing", pct:45, weight:"weight 10%", accent:"#ffbe50", done:[
   "Test-signed sys + cat build pipeline works", "INF/cer/debug PDB symbols ready",
   "Posture spoof lets test-signed hide Test Mode"
