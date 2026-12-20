@@ -152,7 +152,7 @@ body.locked #gate{display:flex}
         <ol>
           <li><strong>Auto-start fix:</strong> inspect <code>dumpstack</code> capture for the stuck explorer <code>QSI 0x86</code> callout under early auto-start + Verifier, move task to delayed/logon trigger if needed, remove debug fields, rebuild/sign/verify final build + commit.</li>
           <li><strong>Tester package:</strong> package alpha build with auto Test Signing/setup task; tester PC collector ready.</li>
-          <li><strong>Main-PC attempt:</strong> one setup reboot with final build, enable, collect ROB RUN / EAC logs.</li>
+          <li><strong>Main-PC attempt:</strong> one setup reboot with final build, enable, collect ROBRUN / EAC logs.</li>
           <li><strong>Production gate:</strong> if signer rejected - EV code-signing cert + Microsoft Partner Center attestation signing.</li>
           <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID anchors if still flagged.</li>
         </ol>
@@ -211,7 +211,7 @@ const mods = [
  ], todo:["<strong>EV code-signing cert</strong> only if EAC rejects test signing","Microsoft Partner Center attestation submission","Production package / neutral naming decision"]},
  {title:"Real Bare-Metal Validation", pct:20, weight:"weight 10%", accent:"#ff6b7d", done:[
   "VM test beds prove EAC query patterns in Windows", "Lab UEFI/TPM + Fresh Legacy matrix covered"
- ], todo:["<strong>Main-PC setup reboot + enable</strong>","<strong>Rob Run / EAC launch attempt + logs</strong>","Fix any TPM/GPU/EDID anchor if still flagged"]}
+ ], todo:["<strong>Main-PC setup reboot + enable</strong>","<strong>ROBRUN / EAC launch attempt + logs</strong>","Fix any TPM/GPU/EDID anchor if still flagged"]}
 ];
 const grid=document.getElementById('grid');
 mods.forEach((m,i)=>{
