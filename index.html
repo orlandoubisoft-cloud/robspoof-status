@@ -121,21 +121,21 @@ body.locked #gate{display:flex}
 
     <div class="card summary">
       <h2>Current readout</h2>
-      <p class="bigline">Core spoof + posture + full Driver Verifier lifecycle are solid on Lab + Fresh - <em>remaining work is the tester auto-start timing fix, packaging, signing, and bare-metal proof.</em></p>
-      <p><strong>Build109</strong> (commit <code>14689b9</code>) is verified and committed: full standard Driver Verifier lifecycle PASS, including enabled-uninstall, and <strong>30-minute Verifier soak PASS (60 iterations, 0 failures)</strong>. Lab UEFI/TPM build109 full check passed; trace cleanup audit completed (DriverStore package cleanup added; Lab clean uninstall verified; Fresh CrashControl/markers restored).</p>
-      <p><strong>Build130 candidate (uncommitted):</strong> <strong>critical PatchGuard finding:</strong> Lab build109 (auto-enabled by a stale auto-start task) hit <code>0x109 CRITICAL_STRUCTURE_CORRUPTION</code>; dump shows <code>CI!g_CiOptions+0</code>. The RAM clear of TESTSIGNING in <code>g_CiOptions</code> is flagged by PatchGuard on non-Verifier Windows (Verifier masked it). Build130 = build109 baseline with the <code>g_CiOptions</code> RAM write removed, signed/deployed to Lab (verification pending). WaitForDisplayWindow isolation: build109 hooks passed 3 Explorer restarts; WIP debug/hook-install changes still hang in <code>SPCallServerHandleWaitForDisplayWindow</code> event wait (<code>ntoskrnl+0xC13E60</code>); hotpatch, disk IoSkip and QSI output patch ruled out individually. Plan: revert driver to build109 baseline + no g_CiOptions write; keep client auto-start with delayed/ONLOGON trigger.</p>
+      <p class="bigline">Hook-free zero-nt-write architecture works on Lab; <em>remaining work is 10+ min soak + Fresh Verifier lifecycle, integrated DSE loader boot-cycle test, then main-PC ROBRUN/EAC proof.</em></p>
+      <p><strong>Build132 hook-free candidate (temp worktree, uncommitted):</strong> all ntoskrnl inline hooks removed and <strong>zero ntoskrnl/ci.dll image modifications</strong>. Identity interception now runs through disk/volume IRP filters, <code>\\Device\\WMIDataDevice</code> WMI filter (IOCTL <code>0x224000</code>, verified hits), RSMB provider-handler pointer swap, RAM-only physical SMBIOS table patch, registry callback and NDIS filter. Lab verified: QSI <code>0x67</code> naturally reports <code>CodeIntegrityOptions=0x1</code> with Test Signing OFF, QSI <code>0x91/0xA5</code> native, SMBIOS raw/WMI/registry coherent, volume/disk serials spoofed, Explorer restarts pass, selfcheck 47/48 (only UEFI/NVRAM cap off).</p>
+      <p><strong>PatchGuard root cause expanded:</strong> three separate ntoskrnl protected regions triggered <code>0x109</code>: <code>CI!g_CiOptions</code>, <code>g_SecureBootPolicyBlobHeader</code> (Arg4=0), and <code>nt!SeCiCallbacks</code> (Arg4=0). PatchGuard also page-hashes ntoskrnl images, so persistent nt code/data writes are a long-term risk. <strong>DSE-bypass loader</strong> integrated into client using embedded signed <code>shield.sys</code>: clear <code>ci!g_CiOptions</code> (read <code>0x6</code>), start service once, restore/verify <code>0x6</code>, unload shield; verified manually on Lab. VBS/HVCI/SecureBoot kernel QSI globals left native (off) to keep zero nt writes; registry mirrors still claim ON.</p>
       <p><strong>Tester baseline received:</strong> <code>DESKTOP-HU4HKRM</code> (Windows 11 Pro 26H2 build 26300.10251, UEFI, Secure Boot ON, AMD TPM 2.0 ready, VBS off/hypervisorlaunchtype Off, HVCI off, BitLocker off, Ryzen 7800X3D, MSI B650-A WIFI, RTX 5070 + AMD iGPU, 3 disks, real Samsung EDID serials, no RobSpoof installed). French BIOS checklist sent: disable Secure Boot keep UEFI, keep AMD fTPM (do not clear), enable SVM + IOMMU, rerun collector; Windows <code>hypervisorlaunchtype auto</code> later. <strong>Win11 26H2 build 26300 compatibility deferred until user green light.</strong></p>
       <div class="tags">
-        <span class="tag ok">Core spoof live</span>
-        <span class="tag ok">VM lifecycle clean</span>
-        <span class="tag ok">Posture spoofed</span>
-        <span class="tag ok">g_CiOptions live</span>
-        <span class="tag ok">Verifier lifecycle PASS</span>
-        <span class="tag ok">VM 94% ready</span>
-        <span class="tag ok">30-min soak PASS</span>
-        <span class="tag ok">Trace cleanup clean (Lab)</span>
+        <span class="tag ok">Hook-free filters + WMI</span>
+        <span class="tag ok">Zero nt code/data writes</span>
+        <span class="tag ok">DSE bypass loader live</span>
+        <span class="tag ok">QSI67 natural TESTSIGN=0</span>
+        <span class="tag ok">WMI SMBIOS spoofed</span>
+        <span class="tag ok">Volume/disk filters live</span>
+        <span class="tag ok">Explorer restarts pass</span>
         <span class="tag ok">Tester collector ready</span>
-        <span class="tag warn">PatchGuard g_CiOptions fix pending</span>
+        <span class="tag warn">b132 soak + Fresh lifecycle pending</span>
+        <span class="tag warn">Main-PC EAC pending</span>
         <span class="tag warn">Signing external</span>
         <span class="tag warn">Bare-metal pending</span>
       </div>
@@ -150,59 +150,59 @@ body.locked #gate{display:flex}
     <div class="next-grid">
       <div>
         <ol>
-          <li><strong>Auto-start fix:</strong> inspect <code>dumpstack</code> capture for the stuck explorer <code>QSI 0x86</code> callout under early auto-start + Verifier, move task to delayed/logon trigger if needed, remove debug fields, rebuild/sign/verify final build + commit.</li>
-          <li><strong>Tester package:</strong> package alpha build with auto Test Signing/setup task; tester PC collector ready.</li>
-          <li><strong>Main-PC attempt:</strong> one setup reboot with final build, enable, collect ROBRUN / EAC logs.</li>
-          <li><strong>Production gate:</strong> if signer rejected - EV code-signing cert + Microsoft Partner Center attestation signing.</li>
-          <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID anchors if still flagged.</li>
+          <li><strong>Soak + Fresh lifecycle:</strong> confirm build132 survives 10+ min non-Verifier with zero nt writes, then run Fresh Driver Verifier lifecycle, disable/re-enable, PREPARE_UNLOAD and enabled-uninstall with new filters + demand-start DSE loader.</li>
+          <li><strong>Integrated loader test:</strong> verify clean boot with Test Signing OFF, install → reboot → client DSE-bypass load → QSI67 natural TESTSIGN=0 → spoofing, then update GUI/CLI messages and one-button auto-start.</li>
+          <li><strong>Main-PC attempt:</strong> install ROBRUN/EAC, enable via DSE loader, capture logs; test whether EAC accepts VBS/HVCI/SecureBoot native OFF vs needing PatchGuard-safe posture claims.</li>
+          <li><strong>Production gate:</strong> if test-signed driver or native posture rejected — EV code-signing cert + Microsoft Partner Center attestation signing.</li>
+          <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID / MAC-path anchors if still flagged.</li>
         </ol>
       </div>
       <div>
         <div class="note">
-          <strong>What is already solid:</strong> SMBIOS / raw / WMI coherence, per-disk storage + SCSI/VPD, raw MBR/VBR, volume/GPT/MountMgr/Storage WMI, MAC across paths, USN, QSI 0x5A/0x23/0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX, Secure Boot, BCD test signing, DeviceGuard WMI, runtime <strong>g_CiOptions</strong> TESTSIGN clear/restore, reboot restores, GUI, <strong>full Driver Verifier lifecycle + 30-min soak PASS</strong>, Lab UEFI/TPM full check, trace cleanup + DriverStore package uninstall cleanup, tester PC collector, auto-start setup tested on Lab.<br><br>
-          <strong>Honest anchors / residuals:</strong> PatchGuard <code>0x109</code> on <code>CI!g_CiOptions</code> (build130 removes RAM write; verify pending); WIP driver QSI <code>0x86</code> WaitForDisplayWindow event wait regression &mdash; revert to build109 baseline; temp guards/debug/IOCTL cleanup; stale auto-start task/exe cleanup; far-KASLR relay coverage; TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names original, VM markers remain, Test Mode watermark.
+          <strong>What is already solid:</strong> hook-free driver with zero ntoskrnl/ci.dll writes; disk/volume filters, WMIDataDevice WMI filter, RSMB provider handler swap, physical SMBIOS RAM patch, registry callback, NDIS filter; SMBIOS raw/WMI/registry/volume/disk coherence verified on Lab; QSI67 natural TESTSIGN=0 with Test Signing OFF; DSE bypass via embedded shield.sys verified manually and integrated in client build; Explorer restarts pass; selfcheck 47/48 (no UEFI/NVRAM cap); build109 full Driver Verifier lifecycle + 30-min soak and Lab UEFI/TPM full check remain historical baseline evidence; tester collector ready.<br><br>
+          <strong>Honest anchors / residuals:</strong> build132 not yet committed/soaked 10+ min and Fresh Verifier lifecycle not rerun; integrated client DSE loader not yet tested boot-cycle/auto-start; kernel QSI 0x91/0xA5/0xA4/0xA9/0xCA and UEFI variables native OFF (only registry mirrors + QSI67 liked); <code>Get-NetAdapter</code> vs <code>getmac</code> MAC path discrepancy to recheck on bare metal; TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names original, VM markers remain.
         </div>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-20 - 81% overall / 93% VM completion - build109 committed + PatchGuard 0x109 finding - build130 no-g_CiOptions candidate pending verify - Win11 26H2 tester validation later - private status page</span>
+    <span>Last updated: 2026-12-21 - 82% overall / 94% VM completion - build132 hook-free zero-nt-write Lab candidate + DSE bypass loader integrated - soak/Fresh lifecycle + main-PC EAC pending - Win11 26H2 later - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
 <script>
 const mods = [
- {title:"Core Hardware Spoofing", pct:92, weight:"weight 20%", accent:"#36d7ff", done:[
+ {title:"Core Hardware Spoofing", pct:93, weight:"weight 20%", accent:"#36d7ff", done:[
   "48-item table + canonical originals per item/instance",
-  "SMBIOS raw / WMI / registry-mirror / physical copy hook",
+  "SMBIOS raw / WMI / registry-mirror / physical RAM + provider-handler swap (hook-free)",
   "Per-disk model, serial, firmware, ATA/SCSI/NVMe/VPD",
   "Raw MBR signature + NTFS VBR serial", "Volume serial + GPT/partition/volume GUIDs", "MAC via NDIS/NSI/registry/all Win32 paths", "USN journal ID + QSI 0x5A/0x23"
  ], todo:["<small>EDID/GPU/DXGI/NVAPI/TPM TBS paths partial</small>","<small>MountedDevices value names still original</small>"]},
- {title:"Windows &amp; EAC Posture", pct:94, weight:"weight 15%", accent:"#c678eb", done:[
-  "BCD testsigning + nointegritychecks hidden", "SecureBoot UEFI var + SetupMode + registry", "QSI 0x67/0x91/0xA4/0xA5/0xA9/0xCA + QSIX", "DeviceGuard WMI coherent (VBS 2 / HVCI running)",
+ {title:"Windows &amp; EAC Posture", pct:92, weight:"weight 15%", accent:"#c678eb", done:[
+  "Test Signing OFF via DSE loader; QSI 0x67 naturally TESTSIGN=0", "SecureBoot registry/WMI mirrors claim ON; kernel QSI0x91 native off", "QSI 0x67 natural testsign clear; QSI 0x91/0xA5/0xA4 native", "DeviceGuard registry/WMI mirrors claim VBS/HVCI ON",
   "QSI 0x5A BCD identity coherence", "bcdedit {current} resolves partition=C:",
-  "g_CiOptions TESTSIGN bit cleared in RAM + restored (orig 0xE live)"
+  "g_CiOptions transiently cleared for one service start via signed shield.sys, restored 0x6"
  ], todo:["<small>ci.dll pattern checked on Win11 + Win10; bare-metal main-PC match pending</small>","<small>DTrace/Verifier absent on Lab but not spoofed</small>"]},
  {title:"Storage, Volume &amp; BCD Coherence", pct:96, weight:"weight 15%", accent:"#50eb9f", done:[
   "Storage WMI Get-Volume + Get-Partition enabled", "Volume aliases cleaned on disable/restore",
   "GPT + MBR BCD device elements coherent", "MountMgr + MountedDevices data patched",
   "Storage descriptor / IDENTIFY / SMART / SCSI consistent"
  ], todo:["<small>MountedDevices value names not renamed</small>"]},
- {title:"Lifecycle, Restore &amp; Reboot", pct:94, weight:"weight 10%", accent:"#50eb9f", done:[
+ {title:"Lifecycle, Restore &amp; Reboot", pct:95, weight:"weight 10%", accent:"#50eb9f", done:[
   "Clean install / enable / disable / restore / uninstall", "Reboot-while-enabled restores originals + service running",
-  "Self-check 48/48 allPassed=1", "FastIo fix, pending-IRP fix, unload drain", "Restore returns OK; service 1060 after cleanup"
+  "Self-check 47/48 (only UEFI/NVRAM cap off; active items PASS)", "FastIo fix, pending-IRP fix, unload drain", "Restore returns OK; service 1060 after cleanup"
  ], todo:[]},
  {title:"GUI &amp; Usability", pct:95, weight:"weight 5%", accent:"#36d7ff", done:[
   "Neon dark dashboard + status pill", "Owner-drawn action buttons + colored posture rows",
-  "One-button auto Test Signing setup task + auto restart (Lab auto-enable PASS)",
+  "DSE bypass loader integrated in client; setup now keeps Test Signing OFF (auto-start retest pending)",
   "Launch-verified on Lab; binary synced to Fresh"
  ], todo:["<small>Full end-to-end click-through on main PC / tester PC</small>"]},
- {title:"Stability &amp; Hardening", pct:90, weight:"weight 15%", accent:"#ffbe50", done:[
-  "VM lifecycle + reboot + restore tested", "Hook engine nested/far-branch fallback",
-  "Physical SMBIOS hook + unmapping verified", "DTrace + VerifyDrivers audited clean",
-  "Build109 full Driver Verifier lifecycle PASS: boot, cycles, reboot, enabled-uninstall", "Build120 hotpatch hook-install relay (2-byte short jump via CC padding, 12/13 hooks) + QSI 0x86 diagnostics/dumpstack",
-  "30-min Verifier soak PASS (60 iterations, 0 failures)", "WaitForDisplayWindow stack decoded; QSI hook-only hang isolated (build123)",
+ {title:"Stability &amp; Hardening", pct:94, weight:"weight 15%", accent:"#ffbe50", done:[
+  "VM lifecycle + reboot + restore tested", "Hook-free zero nt code/data writes (PatchGuard-safe)",
+  "Physical SMBIOS RAM patch + WMI/registry/provider coherence verified", "DTrace + VerifyDrivers audited clean",
+  "Build109 full Driver Verifier lifecycle + 30-min soak PASS (historical baseline)", "Hook-free removes inline-hook QSI 0x86 WaitForDisplayWindow hang; Explorer restarts pass",
+  "b132 hook-free Lab soak + Fresh Verifier lifecycle pending", "WMIDataDevice filter debug verified (attach success, 2 hits, len 4096)",
   "Trace cleanup audit + DriverStore package/driver-file/cert cleanup (Lab clean uninstall)"
  ], todo:["<strong>Auto-start timing/uninstall under Verifier</strong> fix (build114 debug ReleaseStage) + remove debug fields","Final build regression + commit/push; optional RX trampolines / neutral names"]},
  {title:"Production Signing", pct:45, weight:"weight 10%", accent:"#ffbe50", done:[
