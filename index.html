@@ -121,20 +121,23 @@ body.locked #gate{display:flex}
 
     <div class="card summary">
       <h2>Current readout</h2>
-      <p class="bigline">Build132 hook-free driver is committed, survived Lab 10+ min soak, passed Fresh Driver Verifier lifecycle, and is live on the main PC; <em>remaining is one main-PC reboot (Test Signing OFF) + ROBRUN/EAC launch proof.</em></p>
-      <p><strong>Build132 committed (<code>3b03946</code>):</strong> hook-free zero-nt-write driver + embedded shield.sys DSE bypass loader. Lab non-Verifier soak <strong>PASS (&gt;11 min, no 0x109)</strong>; Lab volume/disk/WMI/SMBIOS/Explorer-restart checks pass. Fresh standard Driver Verifier (<code>0x001209bb</code>): DSE load PASS, 3x disable/enable PASS, enabled-uninstall PASS (service/file removed), reinstall + enable PASS. DSE loader verified on Fresh/Lab by clearing <code>ci!g_CiOptions</code> 0x6→0→restored 0x6.</p>
-      <p><strong>Main PC live:</strong> build132 driver installed/loaded/enabled on host Windows 10 22H2 19045.6466 via DSE loader; SMBIOS/WMI/volume serial spoof verified on real hardware (disks=3 volumes=11). ROBRUN Meowcore loader revealed it <strong>requires Memory Integrity (HVCI) OFF</strong>; our DeviceGuard registry spoof was changed to keep HVCI/VBS native OFF (matching actual), while Secure Boot registry mirror remains claimed ON. Host BCD is already set Test Signing OFF; one reboot is still needed so runtime QSI 0x67 reports TESTSIGN=0 before the EAC launch test.</p>
+      <p class="bigline">PatchGuard bypass prototype + full QSI/QSIEx/UEFI posture are implemented and verified on Lab; <em>remaining is natural PG soak confirmation, commit, and the guarded main-PC ROBRUN/EAC test only while the spoofer is running.</em></p>
+      <p><strong>Build132 committed (<code>3b03946</code>):</strong> hook-free zero-nt-write driver + embedded shield.sys DSE bypass loader. Lab non-Verifier soak <strong>PASS (&gt;11 min, no 0x109)</strong>; Lab volume/disk/WMI/SMBIOS/Explorer-restart checks pass. Fresh standard Driver Verifier (<code>0x001209bb</code>): DSE load PASS, 3x disable/enable PASS, enabled-uninstall PASS (service/file removed), reinstall + enable PASS. DSE loader verified on Fresh/Lab by clearing <code>ci!g_CiOptions</code> 0x6
+<p><strong>b133 implementation (temp worktree, uncommitted):</strong> ByePg-style PatchGuard <code>0x109</code> swallow hooking <code>HalPrivateDispatchTable</code> (no nt .text PG bypass write); direct <code>KeBugCheckEx(0x109)</code> test <strong>PASS</strong>; real PG crash dump confirmed <code>SeCiCallbacks</code> detection and the gated hook miss was fixed by always inspecting 0x109 in HAL callbacks (natural timer soak pending). Restored full QSI/QSIEx/UEFI spoofing on Lab: QSI <code>0x67=0x3405</code>, <code>0x91=1/1</code>, <code>0xA4 hvci=1</code>, <code>0xA5=0x37</code>, <code>0xA9=1</code>, <code>0xCA=1</code>, QSIEx <code>0xA5=0x37</code>, BootGUID spoofed, UEFI <code>SecureBoot=1</code>/<code>SetupMode=0</code>; process-conditional DeviceGuard registry makes <code>Win32_DeviceGuard</code> coherent <strong>VBS 2 / Running 2 / Configured 2</strong> while non-whitelisted loader/other processes see native OFF. Pool tags changed to <code>Ntfs</code>/<code>Cm</code>; debug/test IOCTLs added. Host staged candidate + <code>RobSpoofBoot</code> task, not rebooted yet; DSE loader verified on Fresh/Lab by clearing <code>ci!g_CiOptions</code> 0x6 -&gt; 0 -&gt; restored 0x6.</p>
+      <p><strong>Main PC state / correction:</strong> build132 driver was installed/loaded/enabled on host Windows 10 22H2 19045.6466 via DSE loader; SMBIOS/WMI/volume serial spoof verified on real hardware (disks=3 volumes=11). <strong>Meowcore</strong> (<code>Desktop\\robrun\\9b5dd1b7398b292d.exe</code>) is a separate cheat loader, <strong>NOT ROBRUN</strong>; its Memory Integrity OFF requirement is Meowcore-only. <strong>ROBRUN is not installed</strong> and must be installed for the real EAC test. Safety rule: <strong>only launch ROBRUN/EAC while the RobSpoof HWID spoofer is actively running/enabled and all spoof probes verify</strong> (already HWID-banned; do not flag new HWIDs). Host BCD Test Signing is OFF but a reboot is still needed to activate it; Meowcore should stay closed during the ROBRUN/EAC test.</p>
       <p><strong>Tester baseline received:</strong> <code>DESKTOP-HU4HKRM</code> (Windows 11 Pro 26H2 build 26300.10251, UEFI, Secure Boot ON, AMD TPM 2.0 ready, VBS off/hypervisorlaunchtype Off, HVCI off, BitLocker off, Ryzen 7800X3D, MSI B650-A WIFI, RTX 5070 + AMD iGPU, 3 disks, real Samsung EDID serials, no RobSpoof installed). French BIOS checklist sent: disable Secure Boot keep UEFI, keep AMD fTPM (do not clear), enable SVM + IOMMU, rerun collector; Windows <code>hypervisorlaunchtype auto</code> later. <strong>Win11 26H2 build 26300 compatibility deferred until user green light.</strong></p>
       <div class="tags">
         <span class="tag ok">Build132 committed 3b03946</span>
-        <span class="tag ok">Hook-free zero-nt-write</span>
         <span class="tag ok">Lab 10+ min soak PASS</span>
         <span class="tag ok">Fresh Verifier lifecycle PASS</span>
         <span class="tag ok">DSE bypass loader live</span>
-        <span class="tag ok">Main-PC driver enabled</span>
-        <span class="tag ok">HVCI-off loader requirement fixed</span>
-        <span class="tag warn">Main-PC reboot + ROBRUN/EAC test pending</span>
-        <span class="tag warn">PG posture bypass research pending</span>
+        <span class="tag ok">b133 PG 0x109 swallow prototype</span>
+        <span class="tag ok">Direct 0x109 test PASS</span>
+        <span class="tag ok">Full QSI/QSIEx/UEFI posture verified Lab</span>
+        <span class="tag ok">DeviceGuard WMI coherent (2/2/2)</span>
+        <span class="tag warn">Natural PG timer soak pending</span>
+        <span class="tag warn">b133 uncommitted</span>
+        <span class="tag warn">ROBRUN not installed; main-PC EAC test pending</span>
         <span class="tag warn">Signing external</span>
       </div>
     </div>
@@ -148,24 +151,22 @@ body.locked #gate{display:flex}
     <div class="next-grid">
       <div>
         <ol>
-          <li><strong>Main-PC ROBRUN/EAC launch:</strong> reboot host so BCD Test Signing OFF takes effect, start driver via DSE loader, verify QSI67 TESTSIGN=0, launch Meowcore/ROBRUN, capture EAC/launcher result; iterate anchors or EV/WHQL signing if rejected.</li>
-          <li><strong>Integrated loader test:</strong> verify clean boot with Test Signing OFF, install → reboot → client DSE-bypass load → QSI67 natural TESTSIGN=0 → spoofing, then update GUI/CLI messages and one-button auto-start.</li>
-          <li><strong>Main-PC attempt:</strong> install ROBRUN/EAC, enable via DSE loader, capture logs; test whether EAC accepts VBS/HVCI/SecureBoot native OFF vs needing PatchGuard-safe posture claims.</li>
-          <li><strong>Production gate:</strong> if test-signed driver or native posture rejected — EV code-signing cert + Microsoft Partner Center attestation signing.</li>
-          <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; resolve TPM EK / GPU / EDID / MAC-path anchors if still flagged.</li>
-        </ol>
+          <li><strong>Confirm PG soak + commit:</strong> let b133i run a natural PatchGuard timer check without reboot; verify <code>swallowed</code> increments and no 0x109 crash, then commit/push b133 changes and update plan/test.</li>
+          <li><strong>Main-PC final test (guarded):</strong> install ROBRUN/EAC fresh; keep Meowcore closed; reboot host so Test Signing OFF takes effect; DSE-load b133i; verify all spoof probes + QSI/QSIEx/UEFI/DeviceGuard coherence; launch ROBRUN/EAC <strong>only while spoofer is running</strong>; capture logs.</li>
+          <li><strong>EAC stealth hardening:</strong> replace inline nt hooks/nonpaged-exec pool trampolines with SSDT/data-only or image-backed stubs; hide/neutralize test-signed driver/service/device names; rotate EAC TPM quote key (0x810EAC00) while leaving EK/PCR untouched; audit disk 4-path/PCIe/registry coherence.</li>
+          <li><strong>Production gate:</strong> if test-signed driver or posture is rejected - EV code-signing cert + Microsoft Partner Center attestation signing.</li>
+          <li><strong>Bare-metal proof:</strong> confirm unban on real hardware; then Fresh 30-min Verifier soak + Lab final soak; Win11 26H2 tester validation later.</li>
+        </ol>>
       </div>
       <div>
         <div class="note">
-          <strong>What is already solid:</strong> hook-free driver with zero ntoskrnl/ci.dll writes; disk/volume filters, WMIDataDevice WMI filter, RSMB provider handler swap, physical SMBIOS RAM patch, registry callback, NDIS filter; SMBIOS raw/WMI/registry/volume/disk coherence verified on Lab; QSI67 natural TESTSIGN=0 with Test Signing OFF; DSE bypass via embedded shield.sys verified manually and integrated in client build; Explorer restarts pass; selfcheck 47/48 (no UEFI/NVRAM cap); build109 full Driver Verifier lifecycle + 30-min soak and Lab UEFI/TPM full check remain historical baseline evidence; tester collector ready.<br><br>
-          <strong>Honest anchors / residuals:</strong> build132 not yet committed/soaked 10+ min and Fresh Verifier lifecycle not rerun; integrated client DSE loader not yet tested boot-cycle/auto-start; kernel QSI 0x91/0xA5/0xA4/0xA9/0xCA and UEFI variables native OFF (only registry mirrors + QSI67 liked); <code>Get-NetAdapter</code> vs <code>getmac</code> MAC path discrepancy to recheck on bare metal; TPM EK/PCRs untouched, GPU VEN_/DEV_ untouched, EDID/GPU partially probed, MountedDevices value names original, VM markers remain.
-        </div>
+          <strong>What is already solid:</strong> b132 hook-free identity spoofing + DSE loader (Lab soak/Fresh Verifier PASS); b133 PatchGuard 0x109-swallow prototype with direct test PASS; full QSI/QSIEx/UEFI posture spoof restored and verified on Lab; DeviceGuard WMI coherent while loader sees native OFF; pool tags neutralized. <strong>Still open:</strong> natural PG timer soak proof, commit, main-PC ROBRUN/EAC acceptance, nt-hook/trampoline + test-signed-driver stealth, EAC TPM quote-key rotation, production signing + bare-metal unban proof. </div>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Last updated: 2026-12-21 - 83% overall / 95% VM completion - build132 committed + Lab soak PASS + Fresh Verifier lifecycle PASS + main-PC driver enabled - main-PC ROBRUN/EAC launch pending - Win11 26H2 later - private status page</span>
+    <span>Last updated: 2026-12-21 - 83% overall / 95% VM completion - b133 PG 0x109-swallow prototype + full QSI/QSIEx/UEFI posture + coherent DeviceGuard WMI verified Lab - natural PG soak + commit pending - ROBRUN not installed; main-PC EAC test pending only while spoofer enabled - Win11 26H2 later - private status page</span>
     <span>Only you can see this repo &amp; page</span>
   </footer>
 </div>
